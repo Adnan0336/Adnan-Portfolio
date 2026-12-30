@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adnan Aun Ali — Cybersecurity & Penetration Testing Portfolio</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#050a0e',
+            panel: '#0b1218',
+            panelSoft: '#0f1922',
+            cyberGreen: '#00ff9d',
+            cyberCyan: '#00d2ff',
+            cyberAmber: '#f5b041',
+            mutedText: '#8ea3b0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          boxShadow: {
+            glow: '0 0 24px rgba(0, 255, 157, 0.14)',
+            glowCyan: '0 0 24px rgba(0, 210, 255, 0.14)',
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #050a0e;
+      color: #e6f1f5;
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    .cyber-grid {
+      background-image:
+        linear-gradient(to right, rgba(0, 255, 157, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 255, 157, 0.045) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+    .scanlines::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 255, 157, 0.018) 3px,
+        rgba(0, 0, 0, 0) 4px
+      );
+      opacity: 0.7;
+    }
+    .scanlines-off::before {
+      display: none;
+    }
+    .glass-card {
+      background: rgba(11, 18, 24, 0.82);
+      border: 1px solid rgba(0, 255, 157, 0.14);
+      backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 255, 157, 0.42);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(0, 255, 157, 0.08);
+    }
+    .terminal-cursor {
+      display: inline-block;
+      width: 8px;
+      height: 15px;
+      background: #00ff9d;
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink {
+      to { visibility: hidden; }
+    }
+    .nav-link {
+      position: relative;
+      transition: color 0.18s ease;
+    }
+    .nav-link:hover {
+      color: #00ff9d;
+    }
+    .filter-btn.active {
+      background-color: rgba(0, 255, 157, 0.14);
+      color: #00ff9d;
+      border-color: rgba(0, 255, 157, 0.65);
+    }
+    .modal-backdrop {
+      background: rgba(2, 6, 9, 0.82);
+      backdrop-filter: blur(6px);
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050a0e;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 157, 0.24);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 255, 157, 0.45);
+    }
+  </style>
+</head>
+<body class="scanlines min-h-screen antialiased selection:bg-cyberGreen/25 selection:text-cyberGreen">
+  <!-- Background interactive canvas -->
+  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-45"></canvas>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-30 border-b border-cyberGreen/15 bg-obsidian/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 font-mono text-sm sm:text-base font-semibold tracking-tight text-white shrink-0">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded border border-cyberGreen/40 bg-cyberGreen/10 text-cyberGreen">
+          <i data-lucide="terminal" class="w-4 h-4"></i>
+        </span>
+        <span>adnan<span class="text-cyberGreen">@sec</span>:<span class="text-cyberCyan">~</span>$</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 font-mono text-xs text-mutedText">
+        <a href="#about" class="nav-link">/about</a>
+        <a href="#labs" class="nav-link">/labs-projects</a>
+        <a href="#arsenal" class="nav-link">/arsenal</a>
+        <a href="#timeline" class="nav-link">/certifications</a>
+        <a href="#terminal" class="nav-link">/terminal</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5 shrink-0">
+        <button id="scanlineToggle" type="button" title="Toggle CRT scanlines"
+          class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-cyberGreen/25 bg-panel px-2.5 py-1.5 font-mono text-[11px] text-mutedText hover:text-cyberGreen hover:border-cyberGreen/50 transition">
+          <i data-lucide="tv" class="w-3.5 h-3.5"></i>
+          <span id="scanlineLabel">CRT: ON</span>
+        </button>
+
+        <a href="#contact" class="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-cyberGreen/50 bg-cyberGreen/10 px-3 py-1.5 font-mono text-xs font-medium text-cyberGreen hover:bg-cyberGreen hover:text-obsidian transition">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyberGreen animate-pulse"></span>
+          Connect
+        </a>
+
+        <button id="mobileMenuBtn" type="button" aria-label="Open navigation menu"
+          class="md:hidden inline-flex items-center justify-center rounded-md border border-cyberGreen/25 bg-panel p-2 text-cyberGreen hover:bg-cyberGreen/10 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-cyberGreen/15 bg-obsidian/95 px-4 py-3 space-y-2 font-mono text-sm">
+      <a href="#about" class="block py-1.5 text-mutedText hover:text-cyberGreen mobile-nav-link">/about</a>
+      <a href="#labs" class="block py-1.5 text-mutedText hover:text-cyberGreen mobile-nav-link">/labs-projects</a>
+      <a href="#arsenal" class="block py-1.5 text-mutedText hover:text-cyberGreen mobile-nav-link">/arsenal</a>
+      <a href="#timeline" class="block py-1.5 text-mutedText hover:text-cyberGreen mobile-nav-link">/certifications</a>
+      <a href="#terminal" class="block py-1.5 text-mutedText hover:text-cyberGreen mobile-nav-link">/terminal</a>
+      <a href="#contact" class="block py-1.5 text-cyberGreen mobile-nav-link">/connect</a>
+    </div>
+  </header>
+
+  <main id="top" class="relative z-10 cyber-grid">
+    <!-- Hero Section -->
+    <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-20 sm:pb-24">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <!-- Hero Text -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-cyberGreen/30 bg-panel/90 px-3 py-1 font-mono text-xs text-cyberGreen">
+            <span class="h-2 w-2 rounded-full bg-cyberGreen animate-pulse"></span>
+            <span>STATUS: ACTIVE // KARACHI, PAKISTAN</span>
+          </div>
+
+          <div class="space-y-3">
+            <p class="font-mono text-sm text-cyberCyan tracking-wide">&gt; Hello, world. I'm</p>
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+              Adnan Aun Ali
+            </h1>
+            <p class="text-xl sm:text-2xl font-medium text-cyberGreen/95 font-mono">
+              Cybersecurity &amp; Penetration Testing
+            </p>
+          </div>
+
+          <p class="text-base sm:text-lg text-mutedText max-w-2xl leading-relaxed">
+            Hands-on security practitioner focused on penetration testing, Android application security, digital forensics, and OSINT reconnaissance—complemented by smart contract auditing and serverless security automation.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-2">
+            <a href="#labs" class="inline-flex items-center gap-2 rounded-lg bg-cyberGreen px-5 py-2.5 text-sm font-semibold text-obsidian hover:bg-emerald-300 transition shadow-glow">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              Explore Labs &amp; Projects
+            </a>
+            <a href="#terminal" class="inline-flex items-center gap-2 rounded-lg border border-cyberGreen/40 bg-panel px-4 py-2.5 text-sm font-mono text-cyberGreen hover:bg-cyberGreen/10 transition">
+              <i data-lucide="terminal-square" class="w-4 h-4"></i>
+              Launch Shell
+            </a>
+            <a href="https://www.linkedin.com/in/adnan-aun-ali-ba74952b0" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-panel/80 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-cyberCyan/60 hover:text-cyberCyan transition">
+              <i data-lucide="linkedin" class="w-4 h-4"></i>
+              LinkedIn
+            </a>
+          </div>
+
+          <!-- Compact KPI Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div class="rounded-lg border border-white/10 bg-panel/75 p-3">
+              <div class="font-mono text-lg font-bold text-cyberGreen">EC-Council</div>
+              <div class="text-xs text-mutedText">Exam Passed (Aug 2026)</div>
+            </div>
+            <div class="rounded-lg border border-white/10 bg-panel/75 p-3">
+              <div class="font-mono text-lg font-bold text-cyberCyan">15 Labs</div>
+              <div class="text-xs text-mutedText">Blockchain &amp; Solidity</div>
+            </div>
+            <div class="rounded-lg border border-white/10 bg-panel/75 p-3">
+              <div class="font-mono text-lg font-bold text-white">Kali Linux</div>
+              <div class="text-xs text-mutedText">Primary Sec Env</div>
+            </div>
+            <div class="rounded-lg border border-white/10 bg-panel/75 p-3">
+              <div class="font-mono text-lg font-bold text-cyberAmber">OAuth 2.0</div>
+              <div class="text-xs text-mutedText">Live Vercel App</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Interactive Terminal Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-xl border border-cyberGreen/30 bg-[#070d12]/95 shadow-glow overflow-hidden">
+            <div class="flex items-center justify-between px-4 py-2.5 border-b border-cyberGreen/15 bg-panel">
+              <div class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+              </div>
+              <span class="font-mono text-[11px] text-mutedText">adnan@kali — profile.json</span>
+              <span class="font-mono text-[10px] text-cyberGreen/80">zsh</span>
+            </div>
+
+            <div class="p-4 sm:p-5 font-mono text-xs sm:text-[13px] leading-relaxed space-y-3 min-h-[280px]" id="heroTermOutput">
+              <div class="text-mutedText">
+                <span class="text-cyberGreen">adnan@kali</span>:<span class="text-cyberCyan">~</span>$ <span class="text-white">cat profile.json</span>
+              </div>
+              <pre class="text-slate-200 whitespace-pre-wrap break-words bg-obsidian/60 rounded-lg p-3 border border-white/5">{
+  <span class="text-cyberCyan">"name"</span>: <span class="text-emerald-300">"Adnan Aun Ali"</span>,
+  <span class="text-cyberCyan">"location"</span>: <span class="text-emerald-300">"Karachi, Pakistan"</span>,
+  <span class="text-cyberCyan">"primary_focus"</span>: [
+    <span class="text-emerald-300">"Penetration Testing"</span>,
+    <span class="text-emerald-300">"Digital Forensics"</span>,
+    <span class="text-emerald-300">"Android App Security"</span>,
+    <span class="text-emerald-300">"OSINT Reconnaissance"</span>
+  ],
+  <span class="text-cyberCyan">"certification"</span>: <span class="text-amber-300">"EC-Council (Passed 2026-08)"</span>,
+  <span class="text-cyberCyan">"automation"</span>: <span class="text-emerald-300">"n8n + Vercel Serverless"</span>
+}</pre>
+              <div class="text-mutedText">
+                <span class="text-cyberGreen">adnan@kali</span>:<span class="text-cyberCyan">~</span>$ <span id="heroQuickCmd" class="text-white">ready</span><span class="terminal-cursor"></span>
+              </div>
+            </div>
+
+            <div class="px-4 py-3 border-t border-cyberGreen/15 bg-panel/80 flex flex-wrap gap-2">
+              <button type="button" data-hero-cmd="whoami" class="hero-chip font-mono text-[11px] px-2.5 py-1 rounded border border-cyberGreen/25 text-cyberGreen hover:bg-cyberGreen/15 transition">$ whoami</button>
+              <button type="button" data-hero-cmd="tools" class="hero-chip font-mono text-[11px] px-2.5 py-1 rounded border border-cyberCyan/25 text-cyberCyan hover:bg-cyberCyan/15 transition">$ tools</button>
+              <button type="button" data-hero-cmd="certs" class="hero-chip font-mono text-[11px] px-2.5 py-1 rounded border border-amber-400/25 text-amber-300 hover:bg-amber-400/15 transition">$ certs</button>
+              <button type="button" data-hero-cmd="profile" class="hero-chip font-mono text-[11px] px-2.5 py-1 rounded border border-white/15 text-mutedText hover:text-white transition">$ reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div class="lg:col-span-4 space-y-2">
+          <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 01. About</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Lab-driven security meets automation.</h2>
+        </div>
+        <div class="lg:col-span-8 space-y-4 text-slate-300 leading-relaxed">
+          <p>
+            I learn cybersecurity by breaking things in controlled labs and documenting what actually works. From decompiling vulnerable Android APKs with <code class="font-mono text-xs text-cyberGreen bg-panel px-1.5 py-0.5 rounded">Jadx</code> and hooking runtime methods with <code class="font-mono text-xs text-cyberGreen bg-panel px-1.5 py-0.5 rounded">Frida</code>, to filtering packet captures in <code class="font-mono text-xs text-cyberGreen bg-panel px-1.5 py-0.5 rounded">Wireshark</code> and running OSINT recon on Kali Linux, my focus is practical offensive and investigative skill-building.
+          </p>
+          <p>
+            Beyond core VAPT and forensics, I completed a 15-lab course in blockchain and smart contract security—writing, testing, and auditing Solidity contracts with <code class="font-mono text-xs text-cyberCyan bg-panel px-1.5 py-0.5 rounded">Hardhat</code> and <code class="font-mono text-xs text-cyberCyan bg-panel px-1.5 py-0.5 rounded">Slither</code>. I also build tooling around my career workflow, including an <code class="font-mono text-xs text-amber-300 bg-panel px-1.5 py-0.5 rounded">n8n</code> content pipeline and a Vercel-deployed web app that aggregates live cybersecurity roles and manages OAuth 2.0 LinkedIn publishing.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Labs & Projects Section -->
+    <section id="labs" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8">
+        <div class="space-y-2">
+          <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 02. Labs &amp; Projects</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Hands-On Security Work</h2>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72">
+          <i data-lucide="search" class="w-4 h-4 text-mutedText absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="projectSearch" type="text" placeholder="Filter by tool (Frida, Slither, Vercel)..."
+            class="w-full rounded-lg border border-cyberGreen/25 bg-panel pl-9 pr-3 py-2 text-sm text-white placeholder:text-mutedText/70 focus:outline-none focus:border-cyberGreen focus:ring-1 focus:ring-cyberGreen/40 font-mono" />
+        </div>
+      </div>
+
+      <!-- Filter Buttons -->
+      <div class="flex flex-wrap items-center gap-2 mb-8" id="filterBar">
+        <button type="button" data-filter="all" class="filter-btn active font-mono text-xs px-3.5 py-1.5 rounded-md border border-white/15 text-slate-300 hover:border-cyberGreen/50 transition">
+          All (<span id="countAll">6</span>)
+        </button>
+        <button type="button" data-filter="pentest" class="filter-btn font-mono text-xs px-3.5 py-1.5 rounded-md border border-white/15 text-slate-300 hover:border-cyberGreen/50 transition">
+          Pentesting &amp; Forensics
+        </button>
+        <button type="button" data-filter="blockchain" class="filter-btn font-mono text-xs px-3.5 py-1.5 rounded-md border border-white/15 text-slate-300 hover:border-cyberGreen/50 transition">
+          Blockchain Security
+        </button>
+        <button type="button" data-filter="automation" class="filter-btn font-mono text-xs px-3.5 py-1.5 rounded-md border border-white/15 text-slate-300 hover:border-cyberGreen/50 transition">
+          Automation &amp; Dev
+        </button>
+      </div>
+
+      <!-- Cards Grid -->
+      <div id="projectsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      <div id="emptyProjects" class="hidden rounded-xl border border-white/10 bg-panel/70 p-10 text-center font-mono text-sm text-mutedText">
+        No matching labs or projects found. Try clearing your search filter.
+      </div>
+    </section>
+
+    <!-- Security Arsenal / Skills Matrix -->
+    <section id="arsenal" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/5">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div class="space-y-2">
+          <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 03. Technical Arsenal</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Tools &amp; Environments</h2>
+        </div>
+
+        <!-- Environment Toggle -->
+        <div class="inline-flex rounded-lg border border-cyberGreen/25 bg-panel p-1 font-mono text-xs self-start">
+          <button type="button" data-env="kali" class="env-btn px-3 py-1.5 rounded-md bg-cyberGreen/15 text-cyberGreen transition">
+            Kali Linux
+          </button>
+          <button type="button" data-env="windows" class="env-btn px-3 py-1.5 rounded-md text-mutedText hover:text-white transition">
+            Windows Dev
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Environment Summary Banner -->
+      <div id="envBanner" class="glass-card rounded-xl p-4 sm:p-5 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+          <div class="p-2.5 rounded-lg bg-cyberGreen/10 border border-cyberGreen/30 text-cyberGreen shrink-0">
+            <i data-lucide="cpu" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="envTitle" class="font-mono text-sm font-semibold text-white">Kali Linux — Primary Security Environment</h3>
+            <p id="envDesc" class="text-sm text-mutedText mt-0.5">Used for penetration testing, Android reverse engineering, packet capture analysis, and CLI-based OSINT reconnaissance.</p>
+          </div>
+        </div>
+        <div id="envTags" class="flex flex-wrap gap-1.5 shrink-0"></div>
+      </div>
+
+      <!-- Skill Categories Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center gap-2.5 text-cyberGreen font-mono text-sm font-semibold">
+            <i data-lucide="crosshair" class="w-4 h-4"></i>
+            <span>Offensive &amp; Recon</span>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span>Frida</span><span class="font-mono text-[11px] text-mutedText">Dynamic</span></li>
+            <li class="flex items-center justify-between"><span>Jadx</span><span class="font-mono text-[11px] text-mutedText">Static APK</span></li>
+            <li class="flex items-center justify-between"><span>adb</span><span class="font-mono text-[11px] text-mutedText">Android CLI</span></li>
+            <li class="flex items-center justify-between"><span>SpiderFoot</span><span class="font-mono text-[11px] text-mutedText">OSINT</span></li>
+            <li class="flex items-center justify-between"><span>truecallerjs</span><span class="font-mono text-[11px] text-mutedText">Recon</span></li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center gap-2.5 text-cyberCyan font-mono text-sm font-semibold">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>Forensics &amp; Network</span>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span>Wireshark</span><span class="font-mono text-[11px] text-mutedText">Packets</span></li>
+            <li class="flex items-center justify-between"><span>Packet Filtering</span><span class="font-mono text-[11px] text-mutedText">Analysis</span></li>
+            <li class="flex items-center justify-between"><span>Incident Response</span><span class="font-mono text-[11px] text-mutedText">IR Labs</span></li>
+            <li class="flex items-center justify-between"><span>Digital Forensics</span><span class="font-mono text-[11px] text-mutedText">Artifacts</span></li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center gap-2.5 text-amber-300 font-mono text-sm font-semibold">
+            <i data-lucide="blocks" class="w-4 h-4"></i>
+            <span>Smart Contracts</span>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span>Solidity</span><span class="font-mono text-[11px] text-mutedText">Contracts</span></li>
+            <li class="flex items-center justify-between"><span>Slither</span><span class="font-mono text-[11px] text-mutedText">Static Audit</span></li>
+            <li class="flex items-center justify-between"><span>Hardhat &amp; Remix</span><span class="font-mono text-[11px] text-mutedText">Testing</span></li>
+            <li class="flex items-center justify-between"><span>Python Blockchain</span><span class="font-mono text-[11px] text-mutedText">PoW / Nodes</span></li>
+            <li class="flex items-center justify-between"><span>MetaMask</span><span class="font-mono text-[11px] text-mutedText">Web3</span></li>
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-xl p-5 space-y-4">
+          <div class="flex items-center gap-2.5 text-emerald-300 font-mono text-sm font-semibold">
+            <i data-lucide="workflow" class="w-4 h-4"></i>
+            <span>Automation &amp; Web</span>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300">
+            <li class="flex items-center justify-between"><span>n8n</span><span class="font-mono text-[11px] text-mutedText">Workflows</span></li>
+            <li class="flex items-center justify-between"><span>Vercel Serverless</span><span class="font-mono text-[11px] text-mutedText">API Routes</span></li>
+            <li class="flex items-center justify-between"><span>OAuth 2.0</span><span class="font-mono text-[11px] text-mutedText">LinkedIn API</span></li>
+            <li class="flex items-center justify-between"><span>claude-code</span><span class="font-mono text-[11px] text-mutedText">Dev Tool</span></li>
+            <li class="flex items-center justify-between"><span>REST APIs</span><span class="font-mono text-[11px] text-mutedText">Integration</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline & Content Pillars -->
+    <section id="timeline" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        <!-- Certifications & Milestones Timeline -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-2">
+            <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 04. Milestones</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">Certifications &amp; Coursework</h2>
+          </div>
+
+          <div class="relative border-l border-cyberGreen/25 pl-6 space-y-6">
+            <div class="relative">
+              <span class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-cyberGreen ring-4 ring-obsidian"></span>
+              <div class="font-mono text-xs text-cyberGreen">DEC 2026</div>
+              <h3 class="text-base font-semibold text-white mt-0.5">Adnan LinkedIn &amp; Job Management (Vercel Deployment)</h3>
+              <p class="text-sm text-mutedText mt-1">Shipped live OAuth 2.0 LinkedIn integration and serverless cybersecurity job aggregation from Remotive &amp; Arbeitnow APIs with a human-in-the-loop review queue.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-cyberCyan ring-4 ring-obsidian"></span>
+              <div class="font-mono text-xs text-cyberCyan">SEP 2026</div>
+              <h3 class="text-base font-semibold text-white mt-0.5">n8n Technical Content Automation</h3>
+              <p class="text-sm text-mutedText mt-1">Architected customizable n8n workflows targeting 3–4 weekly cybersecurity posts for personal brand growth alongside Adnan Career Hub.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-amber-400 ring-4 ring-obsidian"></span>
+              <div class="font-mono text-xs text-amber-300">AUG 2026</div>
+              <h3 class="text-base font-semibold text-white mt-0.5">EC-Council Certification Exam Passed</h3>
+              <p class="text-sm text-mutedText mt-1">Successfully cleared the EC-Council certification exam, validating core cybersecurity, defensive, and penetration testing fundamentals.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-cyberCyan ring-4 ring-obsidian"></span>
+              <div class="font-mono text-xs text-cyberCyan">AUG 2026</div>
+              <h3 class="text-base font-semibold text-white mt-0.5">15-Lab Blockchain, Smart Contracts &amp; Cryptocurrency Course</h3>
+              <p class="text-sm text-mutedText mt-1">Completed Python blockchain construction, Proof-of-Work, multi-node consensus, Solidity contract development, Hardhat testing, and Slither static security analysis.</p>
+            </div>
+
+            <div class="relative">
+              <span class="absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full bg-white/60 ring-4 ring-obsidian"></span>
+              <div class="font-mono text-xs text-mutedText">NOV 2025 – OCT 2026</div>
+              <h3 class="text-base font-semibold text-white mt-0.5">Cybersecurity, Android Security &amp; Forensics Labs</h3>
+              <p class="text-sm text-mutedText mt-1">Executed hands-on labs covering InsecureBankv2.apk testing, Jadx/Frida analysis, Wireshark packet filtering, and incident response workflows, alongside Digital Logic Design, FPGAs, and prompt engineering coursework.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 Technical Content Pillars -->
+        <div class="lg:col-span-5 space-y-6">
+          <div class="space-y-2">
+            <div class="font-mono text-xs text-cyberCyan uppercase tracking-widest">// Adnan Career Hub</div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">5 Technical Content Pillars</h2>
+          </div>
+
+          <div class="space-y-3">
+            <div class="glass-card rounded-lg p-4 flex items-start gap-3">
+              <span class="font-mono text-xs text-cyberGreen font-bold mt-0.5">01</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">VAPT &amp; Penetration Testing Tips</h3>
+                <p class="text-xs text-mutedText mt-0.5">Practical testing workflows, Android analysis, and vulnerability discovery notes.</p>
+              </div>
+            </div>
+            <div class="glass-card rounded-lg p-4 flex items-start gap-3">
+              <span class="font-mono text-xs text-cyberCyan font-bold mt-0.5">02</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">SOC Analysis &amp; Threat Hunting</h3>
+                <p class="text-xs text-mutedText mt-0.5">Packet inspection, Wireshark filtering, and incident response methodologies.</p>
+              </div>
+            </div>
+            <div class="glass-card rounded-lg p-4 flex items-start gap-3">
+              <span class="font-mono text-xs text-emerald-300 font-bold mt-0.5">03</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Cloud Security &amp; DevOps</h3>
+                <p class="text-xs text-mutedText mt-0.5">Securing API routes, OAuth 2.0 integrations, and modern serverless deployments.</p>
+              </div>
+            </div>
+            <div class="glass-card rounded-lg p-4 flex items-start gap-3">
+              <span class="font-mono text-xs text-amber-300 font-bold mt-0.5">04</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">AI &amp; Cybersecurity Integration</h3>
+                <p class="text-xs text-mutedText mt-0.5">Structured prompt engineering, automation pipelines, and AI-assisted dev tooling.</p>
+              </div>
+            </div>
+            <div class="glass-card rounded-lg p-4 flex items-start gap-3">
+              <span class="font-mono text-xs text-slate-300 font-bold mt-0.5">05</span>
+              <div>
+                <h3 class="text-sm font-semibold text-white">Certifications &amp; Learning Milestones</h3>
+                <p class="text-xs text-mutedText mt-0.5">Transparent lab recaps, exam preparation takeaways, and project builds.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Terminal Section -->
+    <section id="terminal" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 border-t border-white/5">
+      <div class="space-y-2 mb-6">
+        <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 05. Interactive Shell</div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-white">Explore via Terminal</h2>
+        <p class="text-sm text-mutedText">Type a command below or click a quick-run chip to inspect Adnan's portfolio from the command line.</p>
+      </div>
+
+      <div class="rounded-xl border border-cyberGreen/35 bg-[#060b10] shadow-glow overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-2.5 border-b border-cyberGreen/20 bg-panel">
+          <div class="flex items-center gap-2">
+            <span class="h-2.5 w-2.5 rounded-full bg-rose-500/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400/80"></span>
+            <span class="h-2.5 w-2.5 rounded-full bg-emerald-400/80"></span>
+            <span class="font-mono text-xs text-mutedText ml-2">adnan@kali: ~/portfolio</span>
+          </div>
+          <button id="clearShellBtn" type="button" class="font-mono text-[11px] text-mutedText hover:text-cyberGreen transition">clear</button>
+        </div>
+
+        <!-- Output Log -->
+        <div id="shellLog" class="p-4 sm:p-5 font-mono text-xs sm:text-sm space-y-2 h-72 overflow-y-auto text-slate-200">
+          <div class="text-cyberGreen">Welcome to Adnan Aun Ali's interactive security shell v2.6.</div>
+          <div class="text-mutedText">Type <span class="text-white">help</span> to see available commands.</div>
+        </div>
+
+        <!-- Input Line -->
+        <form id="shellForm" class="flex items-center gap-2 px-4 sm:px-5 py-3 border-t border-cyberGreen/15 bg-panel/60">
+          <span class="font-mono text-xs sm:text-sm text-cyberGreen shrink-0">adnan@kali:~$</span>
+          <input id="shellInput" type="text" autocomplete="off" spellcheck="false" placeholder="try: help, ls projects, certs, pillars, social"
+            class="w-full bg-transparent font-mono text-xs sm:text-sm text-white placeholder:text-mutedText/50 focus:outline-none" />
+          <button type="submit" class="font-mono text-xs px-3 py-1 rounded border border-cyberGreen/40 text-cyberGreen hover:bg-cyberGreen hover:text-obsidian transition shrink-0">
+            Run
+          </button>
+        </form>
+
+        <!-- Quick Command Chips -->
+        <div class="px-4 sm:px-5 py-2.5 border-t border-white/5 bg-obsidian/80 flex flex-wrap gap-2">
+          <button type="button" data-cmd="help" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">help</button>
+          <button type="button" data-cmd="whoami" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">whoami</button>
+          <button type="button" data-cmd="ls projects" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">ls projects</button>
+          <button type="button" data-cmd="cat skills" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">cat skills</button>
+          <button type="button" data-cmd="certs" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">certs</button>
+          <button type="button" data-cmd="pillars" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">pillars</button>
+          <button type="button" data-cmd="social" class="shell-chip font-mono text-[11px] px-2.5 py-1 rounded bg-panel border border-white/10 text-mutedText hover:text-cyberGreen hover:border-cyberGreen/40 transition">social</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact / Connect Section -->
+    <section id="contact" class="max-w-6xl mx-auto px-4 sm:px-6 pt-12 pb-20 border-t border-white/5">
+      <div class="glass-card rounded-2xl p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div class="space-y-3 max-w-xl">
+          <div class="font-mono text-xs text-cyberGreen uppercase tracking-widest">// 06. Connect</div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-white">Let's talk cybersecurity, labs, or roles.</h2>
+          <p class="text-sm sm:text-base text-mutedText leading-relaxed">
+            Based in Karachi, Pakistan and actively targeting cybersecurity, penetration testing, and security automation opportunities. Connect with me directly on LinkedIn.
+          </p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 w-full sm:w-auto md:w-64">
+          <a href="https://www.linkedin.com/in/adnan-aun-ali-ba74952b0" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center justify-center gap-2 rounded-lg bg-cyberGreen px-5 py-3 text-sm font-semibold text-obsidian hover:bg-emerald-300 transition shadow-glow">
+            <i data-lucide="linkedin" class="w-4 h-4"></i>
+            Open LinkedIn Profile
+          </a>
+          <button id="copyLinkedInBtn" type="button"
+            class="inline-flex items-center justify-center gap-2 rounded-lg border border-cyberGreen/35 bg-panel px-5 py-3 font-mono text-xs text-cyberGreen hover:bg-cyberGreen/10 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy LinkedIn URL
+          </button>
+          <div class="text-center font-mono text-[11px] text-mutedText pt-1">
+            Karachi Local Time: <span id="karachiClock" class="text-slate-200">--:--:--</span> PKT
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="relative z-10 border-t border-white/10 bg-obsidian/90 py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 font-mono text-xs text-mutedText">
+      <div>&copy; 2026 Adnan Aun Ali · Karachi, Pakistan</div>
+      <div class="flex items-center gap-4">
+        <span class="text-cyberGreen/80">adnan@sec:~$ exit 0</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project Detail Modal -->
+  <div id="projectModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="w-full max-w-2xl rounded-2xl border border-cyberGreen/40 bg-[#081017] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10 bg-panel">
+        <div class="flex items-center gap-2.5">
+          <span id="modalBadge" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full border border-cyberGreen/35 bg-cyberGreen/10 text-cyberGreen">CATEGORY</span>
+          <span id="modalYear" class="font-mono text-xs text-mutedText">2026</span>
+        </div>
+        <button id="closeModalBtn" type="button" aria-label="Close modal" class="p-1.5 rounded-md text-mutedText hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5">
+        <div>
+          <h3 id="modalTitle" class="text-xl sm:text-2xl font-bold text-white"></h3>
+          <p id="modalSummary" class="text-sm text-mutedText mt-2 leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-mono text-xs text-cyberCyan uppercase tracking-wider">Key Technical Highlights</h4>
+          <ul id="modalHighlights" class="space-y-2 text-sm text-slate-200 list-disc list-inside"></ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-mono text-xs text-cyberGreen uppercase tracking-wider">Tools &amp; Stack</h4>
+          <div id="modalTags" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-white/10 bg-panel flex items-center justify-between gap-3">
+        <span id="modalStatus" class="font-mono text-xs text-mutedText"></span>
+        <button id="modalDoneBtn" type="button" class="font-mono text-xs px-4 py-1.5 rounded-md border border-cyberGreen/40 bg-cyberGreen/10 text-cyberGreen hover:bg-cyberGreen hover:text-obsidian transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden rounded-lg border border-cyberGreen/50 bg-panel/95 px-4 py-2.5 font-mono text-xs text-cyberGreen shadow-glow flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+    <span id="toastText">Copied to clipboard</span>
+  </div>
+
+  <script>
+    const LINKEDIN_URL = 'https://www.linkedin.com/in/adnan-aun-ali-ba74952b0';
+
+    const PROJECTS = [
+      {
+        id: 'insecurebank',
+        title: 'Android App Security Testing: InsecureBankv2',
+        category: 'pentest',
+        categoryLabel: 'Pentesting & Forensics',
+        year: '2025–2026',
+        status: 'Completed Lab',
+        summary: 'End-to-end static and dynamic security assessment of the intentionally vulnerable InsecureBankv2.apk on Kali Linux.',
+        tags: ['Jadx', 'Frida', 'adb', 'Kali Linux', 'Android'],
+        highlights: [
+          'Decompiled APK binaries with Jadx to inspect Java source code, insecure storage patterns, and hardcoded logic.',
+          'Interacted with the Android emulator and device filesystem using adb CLI workflows.',
+          'Performed dynamic instrumentation and runtime analysis with Frida to examine application behavior.'
+        ]
+      },
+      {
+        id: 'wireshark-ir',
+        title: 'Network Packet Filtering & Forensics Labs',
+        category: 'pentest',
+        categoryLabel: 'Pentesting & Forensics',
+        year: '2025–2026',
+        status: 'Completed Lab Suite',
+        summary: 'Traffic inspection, protocol filtering, and incident response exercises focused on identifying anomalies inside packet captures.',
+        tags: ['Wireshark', 'Packet Filtering', 'Digital Forensics', 'Incident Response'],
+        highlights: [
+          'Applied targeted Wireshark display filters to isolate suspicious traffic and reconstruct session activity.',
+          'Executed structured digital forensics and incident response lab scenarios documenting findings systematically.'
+        ]
+      },
+      {
+        id: 'osint-recon',
+        title: 'OSINT Reconnaissance & Footprinting',
+        category: 'pentest',
+        categoryLabel: 'Pentesting & Forensics',
+        year: '2025–2026',
+        status: 'Kali CLI Workflow',
+        summary: 'Hands-on open-source intelligence reconnaissance labs combining automated footprinting and CLI lookup utilities.',
+        tags: ['SpiderFoot', 'truecallerjs', 'Kali Linux', 'OSINT'],
+        highlights: [
+          'Configured and executed automated reconnaissance scans using SpiderFoot inside Kali Linux.',
+          'Integrated CLI-based lookup tools including truecallerjs to practice ethical passive information gathering.'
+        ]
+      },
+      {
+        id: 'blockchain-suite',
+        title: 'Blockchain & Smart Contract Security Suite',
+        category: 'blockchain',
+        categoryLabel: 'Blockchain Security',
+        year: 'Aug 2026',
+        status: '15-Lab Course Completed',
+        summary: 'Comprehensive 15-lab course spanning custom Python blockchain implementation through Solidity development and static security auditing.',
+        tags: ['Solidity', 'Slither', 'Hardhat', 'Remix', 'Python', 'MetaMask'],
+        highlights: [
+          'Built Python blockchain fundamentals covering proof-of-work mining and multi-node consensus.',
+          'Authored and deployed Solidity contracts including HelloWorld.sol, SimpleBank.sol, MyToken.sol, MyNFT.sol, and VulnerableBank.sol.',
+          'Tested contracts with Hardhat, Remix, and MetaMask, then audited smart contract code using Slither static analysis.'
+        ]
+      },
+      {
+        id: 'linkedin-job-app',
+        title: 'Adnan LinkedIn & Job Management',
+        category: 'automation',
+        categoryLabel: 'Automation & Dev',
+        year: 'Dec 2026',
+        status: 'Live on Vercel',
+        summary: 'Serverless web application built to discover live cybersecurity jobs, tailor resumes, and manage LinkedIn posts via OAuth 2.0.',
+        tags: ['Vercel', 'Serverless API', 'OAuth 2.0', 'JavaScript', 'GitHub'],
+        highlights: [
+          'Deployed serverless routes (api/auth/linkedin.js, api/auth/linkedin/callback.js, api/linkedin/post.js, api/jobs.js) on Vercel with live LinkedIn OAuth 2.0 integration.',
+          'Built a live job pipeline pulling and deduplicating cybersecurity roles from Remotive and Arbeitnow public APIs using strict security title/tag filters.',
+          'Implemented a human-in-the-loop review queue to tailor resumes and submit applications manually rather than automating portal submissions.'
+        ]
+      },
+      {
+        id: 'n8n-pipeline',
+        title: 'n8n LinkedIn Content Automation',
+        category: 'automation',
+        categoryLabel: 'Automation & Dev',
+        year: 'Sep 2026',
+        status: 'Active Workflow',
+        summary: 'Customizable n8n automation architecture designed to publish 3–4 focused cybersecurity posts weekly around five technical pillars.',
+        tags: ['n8n', 'Automation', 'LinkedIn API', 'Content Strategy'],
+        highlights: [
+          'Selected n8n over rigid scheduling platforms for full control over branching logic and API integrations.',
+          'Aligned content cadence across VAPT, SOC & Threat Hunting, Cloud/DevOps, AI & Cybersecurity, and Certification Milestones.',
+          'Supports the Adnan Career Hub LinkedIn Company Page and personal brand growth.'
+        ]
+      }
+    ];
+
+    const ENV_DATA = {
+      kali: {
+        title: 'Kali Linux — Primary Security Environment',
+        desc: 'Dedicated environment for penetration testing, Android APK reverse engineering, Wireshark packet captures, and CLI OSINT reconnaissance.',
+        tags: ['adb', 'Wireshark', 'Jadx', 'Frida', 'SpiderFoot', 'truecallerjs']
+      },
+      windows: {
+        title: 'Windows — Development & Automation Environment',
+        desc: 'Partitioned workstation used for software installation, local development tooling, smart contract testing, and web app deployment.',
+        tags: ['claude-code', 'Hardhat', 'Vercel CLI', 'n8n', 'Git']
+      }
+    };
+
+    const SHELL_COMMANDS = {
+      help: () => [
+        'Available commands:',
+        '  whoami          Display practitioner summary',
+        '  ls projects     List cybersecurity & automation projects',
+        '  cat skills      Print toolset by domain',
+        '  certs           Show certifications & coursework',
+        '  pillars         List 5 LinkedIn content pillars',
+        '  social          Show LinkedIn profile URL',
+        '  date            Show current Karachi time (PKT)',
+        '  clear           Clear terminal output'
+      ].join('\n'),
+      whoami: () => 'Adnan Aun Ali — Cybersecurity & Penetration Testing practitioner based in Karachi, Pakistan. EC-Council exam passed (Aug 2026). Focused on VAPT, Android app testing, digital forensics, smart contracts, and security automation.',
+      'ls projects': () => PROJECTS.map((p, i) => `  [${i + 1}] ${p.title} (${p.year}) — ${p.categoryLabel}`).join('\n'),
+      'cat skills': () => [
+        '  Offensive & Recon : Frida, Jadx, adb, SpiderFoot, truecallerjs',
+        '  Forensics/Network : Wireshark, Packet Filtering, Incident Response',
+        '  Smart Contracts   : Solidity, Slither, Hardhat, Remix, MetaMask, Python PoW',
+        '  Automation & Web  : n8n, Vercel Serverless, OAuth 2.0, claude-code'
+      ].join('\n'),
+      certs: () => [
+        '  • EC-Council Certification Exam — Passed (Aug 2026)',
+        '  • 15-Lab Blockchain, Smart Contracts & Cryptocurrency Course (Aug 2026)',
+        '  • Cybersecurity, Android Security & Forensics Labs (Nov 2025 – Oct 2026)',
+        '  • Digital Logic Design, FPGAs & Prompt Engineering (Jan – Aug 2026)'
+      ].join('\n'),
+      pillars: () => [
+        '  01. VAPT & Penetration Testing Tips',
+        '  02. SOC Analysis & Threat Hunting',
+        '  03. Cloud Security & DevOps',
+        '  04. AI & Cybersecurity Integration',
+        '  05. Certifications & Learning Milestones'
+      ].join('\n'),
+      social: () => `  LinkedIn: ${LINKEDIN_URL}\n  Company Page: Adnan Career Hub`,
+      date: () => new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi', dateStyle: 'full', timeStyle: 'medium' }) + ' PKT'
+    };
+
+    const HERO_SNIPPETS = {
+      whoami: `{\n  "user": "adnan-aun-ali",\n  "role": "Cybersecurity & Pentesting",\n  "env": "Kali Linux + Windows",\n  "location": "Karachi, Pakistan"\n}`,
+      tools: `[\n  "Wireshark", "Jadx", "Frida", "adb",\n  "SpiderFoot", "truecallerjs",\n  "Solidity", "Slither", "Hardhat",\n  "n8n", "Vercel Serverless", "claude-code"\n]`,
+      certs: `[\n  "EC-Council Exam Passed (2026-08)",\n  "15-Lab Blockchain Course (2026-08)",\n  "Android & Forensics Labs (2025–2026)"\n]`,
+      profile: `{\n  "name": "Adnan Aun Ali",\n  "location": "Karachi, Pakistan",\n  "primary_focus": [\n    "Penetration Testing",\n    "Digital Forensics",\n    "Android App Security",\n    "OSINT Reconnaissance"\n  ],\n  "certification": "EC-Council (Passed 2026-08)",\n  "automation": "n8n + Vercel Serverless"\n}`
+    };
+
+    let currentFilter = 'all';
+    let searchTerm = '';
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toastText');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Could not copy automatically');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById('projectsGrid');
+      const empty = document.getElementById('emptyProjects');
+      const q = searchTerm.trim().toLowerCase();
+
+      const filtered = PROJECTS.filter(p => {
+        const matchCat = currentFilter === 'all' || p.category === currentFilter;
+        const haystack = [p.title, p.summary, p.categoryLabel, ...p.tags].join(' ').toLowerCase();
+        const matchQuery = !q || haystack.includes(q);
+        return matchCat && matchQuery;
+      });
+
+      if (!filtered.length) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(p => {
+        const accent = p.category === 'pentest'
+          ? 'text-cyberGreen border-cyberGreen/30 bg-cyberGreen/10'
+          : p.category === 'blockchain'
+            ? 'text-amber-300 border-amber-400/30 bg-amber-400/10'
+            : 'text-cyberCyan border-cyberCyan/30 bg-cyberCyan/10';
+
+        const tagsHtml = p.tags.slice(0, 4).map(t =>
+          `<span class="font-mono text-[11px] px-2 py-0.5 rounded bg-obsidian/80 border border-white/10 text-slate-300">${escapeHtml(t)}</span>`
+        ).join('');
+
+        return `
+          <article class="glass-card rounded-xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[10px] uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${accent}">${escapeHtml(p.categoryLabel)}</span>
+                <span class="font-mono text-[11px] text-mutedText">${escapeHtml(p.year)}</span>
+              </div>
+              <h3 class="text-base sm:text-lg font-semibold text-white leading-snug">${escapeHtml(p.title)}</h3>
+              <p class="text-sm text-mutedText leading-relaxed">${escapeHtml(p.summary)}</p>
+            </div>
+
+            <div class="space-y-4 pt-2">
+              <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+              <button type="button" data-project-id="${p.id}"
+                class="open-modal-btn w-full inline-flex items-center justify-center gap-2 rounded-lg border border-cyberGreen/30 bg-cyberGreen/5 px-3 py-2 font-mono text-xs text-cyberGreen hover:bg-cyberGreen hover:text-obsidian transition">
+                <span>Inspect Lab Details</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openProjectModal(id) {
+      const p = PROJECTS.find(item => item.id === id);
+      if (!p) return;
+      document.getElementById('modalBadge').textContent = p.categoryLabel;
+      document.getElementById('modalYear').textContent = p.year;
+      document.getElementById('modalTitle').textContent = p.title;
+      document.getElementById('modalSummary').textContent = p.summary;
+      document.getElementById('modalStatus').textContent = `Status: ${p.status}`;
+
+      document.getElementById('modalHighlights').innerHTML = p.highlights.map(h => `<li>${escapeHtml(h)}</li>`).join('');
+      document.getElementById('modalTags').innerHTML = p.tags.map(t =>
+        `<span class="font-mono text-xs px-2.5 py-1 rounded-md border border-cyberGreen/25 bg-panel text-cyberGreen">${escapeHtml(t)}</span>`
+      ).join('');
+
+      document.getElementById('projectModal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function setEnvironment(envKey) {
+      const data = ENV_DATA[envKey];
+      if (!data) return;
+      document.getElementById('envTitle').textContent = data.title;
+      document.getElementById('envDesc').textContent = data.desc;
+      document.getElementById('envTags').innerHTML = data.tags.map(t =>
+        `<span class="font-mono text-[11px] px-2.5 py-1 rounded border border-cyberGreen/25 bg-obsidian text-slate-200">${escapeHtml(t)}</span>`
+      ).join('');
+
+      document.querySelectorAll('.env-btn').forEach(btn => {
+        const active = btn.dataset.env === envKey;
+        btn.classList.toggle('bg-cyberGreen/15', active);
+        btn.classList.toggle('text-cyberGreen', active);
+        btn.classList.toggle('text-mutedText', !active);
+      });
+    }
+
+    function appendShellLine(cmd, output, isError = false) {
+      const log = document.getElementById('shellLog');
+      const cmdRow = document.createElement('div');
+      cmdRow.innerHTML = `<span class="text-cyberGreen">adnan@kali:~$</span> <span class="text-white">${escapeHtml(cmd)}</span>`;
+      log.appendChild(cmdRow);
+
+      if (output !== null) {
+        const outRow = document.createElement('pre');
+        outRow.className = `whitespace-pre-wrap break-words pl-2 border-l-2 ${isError ? 'border-rose-500/60 text-rose-300' : 'border-cyberCyan/35 text-slate-300'} mb-2`;
+        outRow.textContent = output;
+        log.appendChild(outRow);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    function runShellCommand(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      if (cmd === 'clear') {
+        document.getElementById('shellLog').innerHTML = '';
+        return;
+      }
+      const handler = SHELL_COMMANDS[cmd];
+      if (handler) {
+        appendShellLine(raw.trim(), handler());
+      } else {
+        appendShellLine(raw.trim(), `command not found: ${cmd}. Type "help" for available commands.`, true);
+      }
+    }
+
+    function updateClock() {
+      const el = document.getElementById('karachiClock');
+      if (!el) return;
+      el.textContent = new Date().toLocaleTimeString('en-GB', { timeZone: 'Asia/Karachi', hour12: false });
+    }
+
+    function initCanvas() {
+      const canvas = document.getElementById('bgCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+      let rafId = null;
+
+      const nodeCount = Math.min(42, Math.floor((width * height) / 36000));
+      const nodes = Array.from({ length: nodeCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: (Math.random() - 0.5) * 0.35
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i];
+          a.x += a.vx;
+          a.y += a.vy;
+          if (a.x < 0 || a.x > width) a.vx *= -1;
+          if (a.y < 0 || a.y > height) a.vy *= -1;
+
+          ctx.fillStyle = 'rgba(0, 255, 157, 0.38)';
+          ctx.beginPath();
+          ctx.arc(a.x, a.y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let j = i + 1; j < nodes.length; j++) {
+            const b = nodes[j];
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 140) {
+              ctx.strokeStyle = `rgba(0, 210, 255, ${(1 - dist / 140) * 0.14})`;
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.stroke();
+            }
+          }
+        }
+        rafId = requestAnimationFrame(draw);
+      }
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      if (rafId) cancelAnimationFrame(rafId);
+      draw();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      renderProjects();
+      setEnvironment('kali');
+      updateClock();
+      setInterval(updateClock, 1000);
+      initCanvas();
+
+      // Mobile menu
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const mobileMenu = document.getElementById('mobileMenu');
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      document.querySelectorAll('.mobile-nav-link').forEach(a => a.addEventListener('click', () => mobileMenu.classList.add('hidden')));
+
+      // CRT Scanline toggle
+      const scanBtn = document.getElementById('scanlineToggle');
+      const scanLabel = document.getElementById('scanlineLabel');
+      scanBtn.addEventListener('click', () => {
+        const isOff = document.body.classList.toggle('scanlines-off');
+        scanLabel.textContent = isOff ? 'CRT: OFF' : 'CRT: ON';
+      });
+
+      // Filter buttons
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          currentFilter = btn.dataset.filter;
+          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderProjects();
+        });
+      });
+
+      // Search input
+      document.getElementById('projectSearch').addEventListener('input', e => {
+        searchTerm = e.target.value;
+        renderProjects();
+      });
+
+      // Delegate modal open
+      document.getElementById('projectsGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.open-modal-btn');
+        if (btn) openProjectModal(btn.dataset.projectId);
+      });
+
+      // Modal close handlers
+      document.getElementById('closeModalBtn').addEventListener('click', closeProjectModal);
+      document.getElementById('modalDoneBtn').addEventListener('click', closeProjectModal);
+      document.getElementById('projectModal').addEventListener('click', e => {
+        if (e.target.id === 'projectModal') closeProjectModal();
+      });
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') closeProjectModal();
+      });
+
+      // Environment toggle
+      document.querySelectorAll('.env-btn').forEach(btn => {
+        btn.addEventListener('click', () => setEnvironment(btn.dataset.env));
+      });
+
+      // Hero terminal quick chips
+      document.querySelectorAll('.hero-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.heroCmd;
+          const out = document.getElementById('heroTermOutput');
+          const pre = out.querySelector('pre');
+          const cmdText = key === 'profile' ? 'cat profile.json' : key;
+          out.firstElementChild.innerHTML = `<span class="text-cyberGreen">adnan@kali</span>:<span class="text-cyberCyan">~</span>$ <span class="text-white">${escapeHtml(cmdText)}</span>`;
+          pre.textContent = HERO_SNIPPETS[key] || HERO_SNIPPETS.profile;
+          document.getElementById('heroQuickCmd').textContent = key === 'profile' ? 'ready' : `ok (${key})`;
+        });
+      });
+
+      // Interactive shell form
+      document.getElementById('shellForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('shellInput');
+        runShellCommand(input.value);
+        input.value = '';
+      });
+
+      document.getElementById('clearShellBtn').addEventListener('click', () => {
+        document.getElementById('shellLog').innerHTML = '';
+      });
+
+      document.querySelectorAll('.shell-chip').forEach(btn => {
+        btn.addEventListener('click', () => runShellCommand(btn.dataset.cmd));
+      });
+
+      // Copy LinkedIn URL
+      document.getElementById('copyLinkedInBtn').addEventListener('click', () => {
+        copyText(LINKEDIN_URL, 'LinkedIn URL copied!');
+      });
+    });
+  </script>
+</body>
+</html>
